@@ -1,0 +1,1413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Weather GPT - Live Weather</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: Arial, sans-serif;
+}
+
+body {
+  min-height: 100vh;
+  background: linear-gradient(135deg,#101b42,#344f91,#8c65a9);
+  background-attachment: fixed;
+  color: white;
+}
+
+header {
+  text-align: center;
+  padding: 22px;
+}
+
+header h1 {
+  font-size: 30px;
+  margin-bottom: 8px;
+}
+
+nav {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 12px;
+}
+
+button {
+  border: 0;
+  border-radius: 12px;
+  padding: 12px 17px;
+  background: #ffd477;
+  color: #20264c;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+nav button {
+  background: #ffffff25;
+  color: white;
+}
+
+nav button.active {
+  background: #ffd477;
+  color: #20264c;
+}
+
+.page {
+  display: none;
+  max-width: 950px;
+  margin: auto;
+  padding: 18px;
+}
+
+.page.active {
+  display: block;
+}
+
+.card {
+  background: #ffffff18;
+  border: 1px solid #ffffff35;
+  border-radius: 20px;
+  padding: 22px;
+  margin: 15px 0;
+  backdrop-filter: blur(12px);
+}
+
+.search {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 15px 0;
+}
+
+input {
+  padding: 13px;
+  border: 0;
+  border-radius: 10px;
+  outline: none;
+}
+
+.search input {
+  flex: 1;
+  min-width: 180px;
+}
+
+.weather-main {
+  text-align: center;
+  padding: 30px 15px;
+}
+
+#weatherIcon {
+  font-size: 75px;
+  margin: 15px;
+}
+
+#temperature {
+  font-size: 65px;
+  font-weight: bold;
+}
+
+#description {
+  font-size: 21px;
+  margin: 10px;
+}
+
+.details,
+.forecast-grid,
+.catalog {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(135px,1fr));
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.detail,
+.forecast-item,
+.catalog-item {
+  background: #ffffff18;
+  border-radius: 14px;
+  padding: 17px;
+  text-align: center;
+}
+
+.detail strong {
+  display: block;
+  font-size: 22px;
+  margin-top: 9px;
+}
+
+.small {
+  font-size: 13px;
+  opacity: .85;
+  margin-top: 12px;
+}
+
+#loginPage {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  background: linear-gradient(135deg,#101b42,#8c65a9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.login-box {
+  max-width: 370px;
+  width: 100%;
+  padding: 30px;
+  border-radius: 20px;
+  background: #ffffff25;
+  text-align: center;
+}
+
+.login-box input {
+  width: 100%;
+  margin: 9px 0;
+}
+
+.login-box button {
+  width: 100%;
+  margin-top: 10px;
+}
+
+#chatMessages {
+  min-height: 120px;
+  max-height: 300px;
+  overflow: auto;
+  line-height: 1.8;
+}
+
+.chat-row {
+  display: flex;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+.chat-row input {
+  flex: 1;
+  min-width: 0;
+}
+
+footer {
+  text-align: center;
+  padding: 25px;
+  opacity: .7;
+}
+
+.status {
+  margin-top: 12px;
+  overflow-wrap: anywhere;
+}
+
+.sticker {
+  position: fixed;
+  pointer-events: none;
+  opacity: .2;
+  font-size: 35px;
+  animation: float 7s infinite ease-in-out;
+}
+
+.one {
+  top: 25%;
+  left: 3%;
+}
+
+.two {
+  top: 65%;
+  right: 4%;
+}
+
+@keyframes float {
+  50% {
+    transform: translateY(-30px) rotate(15deg);
+  }
+}
+
+.explore-intro {
+  margin: 12px 0 18px;
+  line-height: 1.6;
+  opacity: .9;
+}
+
+.explore-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(210px,1fr));
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.explore-card {
+  background: linear-gradient(145deg,#ffffff28,#ffffff12);
+  border: 1px solid #ffffff35;
+  border-radius: 18px;
+  padding: 18px;
+  min-height: 145px;
+  box-shadow: 0 8px 22px #101b4220;
+}
+
+.explore-card .big {
+  font-size: 34px;
+  margin-bottom: 9px;
+}
+
+.explore-card h3 {
+  margin: 7px 0 9px;
+}
+
+.explore-card p {
+  line-height: 1.55;
+}
+
+.explore-tip {
+  margin-top: 16px;
+  padding: 17px;
+  border-radius: 16px;
+  background: #ffd47722;
+  border: 1px solid #ffd47766;
+  line-height: 1.6;
+}
+
+.explore-actions {
+  display: flex;
+  gap: 9px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+
+.explore-actions button {
+  background: #ffffff28;
+  color: white;
+  border: 1px solid #ffffff55;
+}
+
+.explore-note {
+  font-size: 12px;
+  opacity: .78;
+  margin-top: 12px;
+}
+
+@media(max-width:500px) {
+  header h1 {
+    font-size: 23px;
+  }
+
+  #temperature {
+    font-size: 48px;
+  }
+
+  .chat-row {
+    flex-direction: column;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="sticker one">☀️</div>
+<div class="sticker two">🌧️</div>
+
+<!-- LOGIN -->
+<div id="loginPage">
+  <div class="login-box">
+    <h1>🌦️ Weather GPT</h1>
+    <h2 style="margin:15px">Welcome!</h2>
+
+    <input id="userName" placeholder="Enter your name">
+    <input id="userEmail" type="email" placeholder="Enter email">
+    <input id="userPassword" type="password" placeholder="Enter password">
+
+    <button onclick="login()">Login / Sign Up</button>
+
+    <p class="small">Demo login only. Do not use a real password.</p>
+  </div>
+</div>
+
+<!-- HEADER -->
+<header>
+  <h1>🌤️ Weather GPT Assistant</h1>
+  <p>Your Smart Live Weather Companion</p>
+  <p id="welcome"></p>
+</header>
+
+<!-- NAVIGATION -->
+<nav>
+  <button class="active" onclick="showPage('home',this)">🏠 Home</button>
+  <button onclick="showPage('forecast',this)">📅 Forecast</button>
+  <button onclick="showPage('explore',this)">🌍 Explore</button>
+  <button onclick="showPage('assistant',this)">🤖 Assistant</button>
+  <button onclick="showPage('favorites',this)">⭐ Favourites</button>
+  <button onclick="logout()">Logout</button>
+</nav>
+
+<!-- HOME PAGE -->
+<section id="home" class="page active">
+
+  <div class="card">
+    <h2>🌍 Search Weather</h2>
+
+    <div class="search">
+      <input id="cityInput" placeholder="Enter city e.g. Amravati">
+      <button onclick="searchCity()">Search</button>
+    </div>
+
+    <button onclick="getMyLocation()">📍 Detect My Location</button>
+
+    <p id="locationStatus" class="status">Loading weather...</p>
+  </div>
+
+  <div class="card weather-main">
+
+    <h2 id="cityName">Amravati, Maharashtra</h2>
+
+    <div id="weatherIcon">⏳</div>
+
+    <div id="temperature">Loading...</div>
+
+    <h3 id="description">Getting live weather data...</h3>
+
+    <p id="updatedTime" class="small"></p>
+
+    <div class="details">
+
+      <div class="detail">
+        Feels Like
+        <strong id="feels">--</strong>
+      </div>
+
+      <div class="detail">
+        Humidity
+        <strong id="humidity">--</strong>
+      </div>
+
+      <div class="detail">
+        Wind Speed
+        <strong id="wind">--</strong>
+      </div>
+
+      <div class="detail">
+        Rain Chance
+        <strong id="rain">--</strong>
+      </div>
+
+    </div>
+
+    <br>
+
+    <button onclick="saveFavourite()">⭐ Add Favourite</button>
+
+  </div>
+</section>
+
+<!-- FORECAST PAGE -->
+<section id="forecast" class="page">
+
+  <h2>📅 Weather Forecast</h2>
+
+  <div class="card">
+    <h3>Next 24 Hours</h3>
+    <div id="hourly" class="forecast-grid">Search a city first.</div>
+  </div>
+
+  <div class="card">
+    <h3>7 Days Forecast</h3>
+    <div id="daily" class="forecast-grid">Search a city first.</div>
+  </div>
+
+  <div class="card">
+    <h3>🌅 Sun Information</h3>
+
+    <div class="details">
+
+      <div class="detail">
+        Sunrise
+        <strong id="sunrise">--</strong>
+      </div>
+
+      <div class="detail">
+        Sunset
+        <strong id="sunset">--</strong>
+      </div>
+
+      <div class="detail">
+        UV Index
+        <strong id="uv">--</strong>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- EXPLORE PAGE -->
+<section id="explore" class="page">
+
+  <h2>🌍 Explore Your Day</h2>
+
+  <p class="explore-intro">
+    Your personal daily guide, based on the live weather in
+    <strong id="exploreCity">Amravati</strong>.
+    Find what to wear, what to carry and what to do today. ✨
+  </p>
+
+  <div class="card">
+
+    <h2>👕 What should I wear today?</h2>
+
+    <div class="explore-grid">
+
+      <div class="explore-card">
+        <div class="big" id="outfitIcon">👕</div>
+        <h3>Outfit idea</h3>
+        <p id="outfit">Waiting for live weather...</p>
+      </div>
+
+      <div class="explore-card">
+        <div class="big">👟</div>
+        <h3>Shoes & accessories</h3>
+        <p id="accessories">Weather tips will appear here.</p>
+      </div>
+
+      <div class="explore-card">
+        <div class="big">👜</div>
+        <h3>What to carry</h3>
+        <p id="carryTip">Weather tips will appear here.</p>
+      </div>
+
+      <div class="explore-card">
+        <div class="big">🧴</div>
+        <h3>Skin & hydration</h3>
+        <p id="skinTip">Weather tips will appear here.</p>
+      </div>
+
+    </div>
+
+    <div class="explore-tip" id="styleSummary">
+      🌈 Load live weather to get your daily guide.
+    </div>
+
+    <p class="explore-note">
+      General comfort suggestions based on weather—not a medical or safety forecast.
+    </p>
+
+  </div>
+
+  <div class="card">
+
+    <h2>🌤️ Plan your day</h2>
+
+    <div class="explore-grid">
+
+      <div class="explore-card">
+        <div class="big">🚶</div>
+        <h3>Outdoor activities</h3>
+        <p id="activityTip">Waiting for weather...</p>
+      </div>
+
+      <div class="explore-card">
+        <div class="big">☂️</div>
+        <h3>Rain check</h3>
+        <p id="rainTip">Waiting for weather...</p>
+      </div>
+
+      <div class="explore-card">
+        <div class="big">🌬️</div>
+        <h3>Wind check</h3>
+        <p id="windTip">Waiting for weather...</p>
+      </div>
+
+      <div class="explore-card">
+        <div class="big">☀️</div>
+        <h3>Sun & UV</h3>
+        <p id="uvTip">Waiting for weather...</p>
+      </div>
+
+    </div>
+
+    <div class="explore-actions">
+      <button onclick="showPage('home',document.querySelector('nav button'))">
+        🏠 Back to live weather
+      </button>
+
+      <button onclick="refreshExplore()">🔄 Refresh tips</button>
+    </div>
+
+  </div>
+</section>
+
+<!-- ASSISTANT PAGE -->
+<section id="assistant" class="page">
+
+  <h2>🤖 Weather Assistant</h2>
+
+  <div class="card">
+
+    <div id="chatMessages">
+      🤖 Hello! Ask me about your city's weather.
+    </div>
+
+    <div class="chat-row">
+      <input id="chatInput" placeholder="Ask about temperature, rain...">
+      <button onclick="chat()">Send</button>
+    </div>
+
+  </div>
+
+  <p class="small">
+    This is a basic weather chatbot, not a connected AI model.
+  </p>
+
+</section>
+
+<!-- FAVOURITES PAGE -->
+<section id="favorites" class="page">
+
+  <h2>⭐ Favourite Cities</h2>
+
+  <div class="card" id="favoriteList">
+    No favourite cities.
+  </div>
+
+</section>
+
+<footer>
+  Made with ❤️ | Weather GPT Assistant
+</footer>
+
+<script>
+
+let currentData = null;
+let currentCity = "";
+let currentLat = null;
+let currentLon = null;
+let loading = false;
+
+const weatherMap = {
+
+  0: ["Clear Sky","☀️"],
+  1: ["Mainly Clear","🌤️"],
+  2: ["Partly Cloudy","⛅"],
+  3: ["Overcast","☁️"],
+  45: ["Fog","🌫️"],
+  48: ["Fog","🌫️"],
+  51: ["Light Drizzle","🌦️"],
+  53: ["Drizzle","🌦️"],
+  55: ["Heavy Drizzle","🌧️"],
+  61: ["Light Rain","🌦️"],
+  63: ["Moderate Rain","🌧️"],
+  65: ["Heavy Rain","🌧️"],
+  71: ["Light Snow","🌨️"],
+  73: ["Snow","❄️"],
+  75: ["Heavy Snow","❄️"],
+  80: ["Rain Showers","🌦️"],
+  81: ["Rain Showers","🌧️"],
+  82: ["Heavy Rain Showers","⛈️"],
+  95: ["Thunderstorm","⛈️"],
+  96: ["Thunderstorm","⛈️"],
+  99: ["Severe Thunderstorm","⛈️"]
+
+};
+
+function info(code) {
+  return weatherMap[code] || ["Weather Conditions","🌡️"];
+}
+
+// LOGIN
+function login() {
+
+  const name = document.getElementById("userName").value.trim();
+  const email = document.getElementById("userEmail").value.trim();
+  const password = document.getElementById("userPassword").value;
+
+  if (!name || !email || !password) {
+    alert("Please fill all fields.");
+    return;
+  }
+
+  localStorage.setItem("weatherUser",name);
+
+  startApp(name);
+}
+
+function startApp(name) {
+
+  document.getElementById("loginPage").style.display = "none";
+
+  document.getElementById("welcome").textContent = "Welcome, " + name + "!";
+
+  loadCity("Amravati");
+
+  getMyLocation(true);
+}
+
+function logout() {
+
+  localStorage.removeItem("weatherUser");
+
+  document.getElementById("loginPage").style.display = "flex";
+}
+
+// PAGE NAVIGATION
+function showPage(id,btn) {
+
+  document.querySelectorAll(".page").forEach(p => {
+    p.classList.remove("active");
+  });
+
+  document.getElementById(id).classList.add("active");
+
+  document.querySelectorAll("nav button").forEach(b => {
+    b.classList.remove("active");
+  });
+
+  if (btn) btn.classList.add("active");
+
+  if (id === "explore") refreshExplore();
+
+  if (id === "favorites") showFavorites();
+}
+
+// CITY SEARCH
+async function loadCity(city) {
+
+  setStatus("Searching weather for " + city + "...");
+
+  try {
+
+    const url =
+      "https://geocoding-api.open-meteo.com/v1/search?name=" +
+      encodeURIComponent(city) +
+      "&count=10&language=en&format=json";
+
+    const res = await fetch(url);
+
+    if (!res.ok) throw new Error("City search API error");
+
+    const json = await res.json();
+
+    if (!json.results?.length) {
+      throw new Error("City not found");
+    }
+
+    const place =
+      json.results.find(x => x.country_code === "IN") ||
+      json.results[0];
+
+    const name = [
+      place.name,
+      place.admin1,
+      place.country
+    ].filter(Boolean).join(", ");
+
+    await loadWeather(
+      place.latitude,
+      place.longitude,
+      name
+    );
+
+  } catch(e) {
+
+    setStatus("Could not load " + city + ": " + e.message);
+
+    console.error(e);
+  }
+}
+
+async function searchCity() {
+
+  const city = document.getElementById("cityInput").value.trim();
+
+  if (!city) {
+    alert("Enter a city name.");
+    return;
+  }
+
+  await loadCity(city);
+}
+
+// LOCATION
+function getMyLocation(silent = false) {
+
+  if (!navigator.geolocation) {
+
+    if (!silent) {
+      setStatus("Your browser does not support location.");
+    }
+
+    return;
+  }
+
+  if (!silent) {
+    setStatus("📍 Detecting your current location...");
+  }
+
+  navigator.geolocation.getCurrentPosition(
+
+    async pos => {
+
+      const lat = pos.coords.latitude;
+      const lon = pos.coords.longitude;
+
+      try {
+
+        const res = await fetch(
+          "https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=" +
+          lat + "&lon=" + lon
+        );
+
+        if (!res.ok) throw new Error("Location name unavailable");
+
+        const result = await res.json();
+
+        const a = result.address || {};
+
+        const city =
+          a.city ||
+          a.town ||
+          a.village ||
+          a.municipality ||
+          a.county ||
+          "My Location";
+
+        const name = [city,a.state].filter(Boolean).join(", ");
+
+        await loadWeather(lat,lon,name);
+
+      } catch(e) {
+
+        await loadWeather(lat,lon,"My Current Location");
+
+      }
+
+    },
+
+    err => {
+
+      if (!silent) {
+        setStatus("Location permission denied. Showing Amravati weather instead.");
+      }
+
+    },
+
+    {
+      enableHighAccuracy: true,
+      timeout: 15000,
+      maximumAge: 60000
+    }
+
+  );
+
+}
+
+// LIVE WEATHER API
+async function loadWeather(lat,lon,name) {
+
+  if (loading) return;
+
+  loading = true;
+
+  setStatus("🌤️ Getting actual weather for " + name + "...");
+
+  try {
+
+    const params = new URLSearchParams({
+
+      latitude: lat,
+      longitude: lon,
+
+      current:
+        "temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m",
+
+      hourly:
+        "temperature_2m,precipitation_probability,weather_code",
+
+      daily:
+        "temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max",
+
+      timezone: "auto",
+
+      forecast_days: "7"
+
+    });
+
+    const res = await fetch(
+      "https://api.open-meteo.com/v1/forecast?" + params
+    );
+
+    if (!res.ok) {
+      throw new Error("Weather service returned " + res.status);
+    }
+
+    const data = await res.json();
+
+    if (!data.current) {
+      throw new Error("Weather data missing");
+    }
+
+    currentData = data;
+    currentCity = name;
+    currentLat = lat;
+    currentLon = lon;
+
+    displayCurrent(data,name);
+
+    displayForecast(data);
+
+    setStatus("📍 Location: " + name + " | Live weather loaded successfully");
+
+  } catch(e) {
+
+    console.error(e);
+
+    setStatus(
+      "Weather error: " + e.message +
+      ". Please check internet and try again."
+    );
+
+  } finally {
+
+    loading = false;
+
+  }
+}
+
+// CURRENT WEATHER DISPLAY
+function displayCurrent(data,name) {
+
+  const c = data.current;
+
+  const w = info(c.weather_code);
+
+  document.getElementById("cityName").textContent = "📍 " + name;
+
+  document.getElementById("weatherIcon").textContent = w[1];
+
+  document.getElementById("temperature").textContent =
+    Math.round(c.temperature_2m) + "°C";
+
+  document.getElementById("description").textContent = w[0];
+
+  document.getElementById("feels").textContent =
+    Math.round(c.apparent_temperature) + "°C";
+
+  document.getElementById("humidity").textContent =
+    c.relative_humidity_2m + "%";
+
+  document.getElementById("wind").textContent =
+    c.wind_speed_10m + " km/h";
+
+  const now = new Date(c.time).getTime();
+
+  let i = data.hourly.time.findIndex(
+    t => new Date(t).getTime() >= now
+  );
+
+  if (i < 0) i = 0;
+
+  document.getElementById("rain").textContent =
+    (data.hourly.precipitation_probability[i] ?? 0) + "%";
+
+  document.getElementById("updatedTime").textContent =
+    "Weather time: " + new Date(c.time).toLocaleString();
+
+  updateExplore(data,name);
+
+}
+
+// EXPLORE PAGE
+function updateExplore(data,name) {
+
+  const c = data.current;
+  const d = data.daily;
+
+  const temp = c.temperature_2m;
+  const wind = c.wind_speed_10m;
+  const code = c.weather_code;
+
+  const rain =
+    d.precipitation_probability_max?.[0] ??
+    data.hourly.precipitation_probability?.[0] ??
+    0;
+
+  const uv = d.uv_index_max?.[0] ?? 0;
+
+  const el = id => document.getElementById(id);
+
+  el("exploreCity").textContent = name;
+
+  let outfit,accessories,carry,skin,activity,summary;
+
+  if (temp >= 32) {
+
+    outfit =
+      "Wear loose, breathable cotton or linen clothes in light colours. Avoid heavy layers.";
+
+    accessories =
+      "A cap or hat and breathable sandals or sneakers can be comfortable.";
+
+    skin =
+      "Drink water regularly. Use sunscreen and seek shade when outdoors in strong sun.";
+
+    summary =
+      "☀️ Warm day! Choose a light, airy outfit and stay hydrated.";
+
+  } else if (temp >= 25) {
+
+    outfit =
+      "A cotton T-shirt, shirt or kurta with comfortable trousers is a good choice.";
+
+    accessories =
+      "Sneakers or sandals should work well. Keep a light layer handy for cool indoor spaces.";
+
+    skin =
+      "Stay hydrated. Consider sunscreen if you will spend time outdoors.";
+
+    summary =
+      "🌤️ Pleasantly warm! A relaxed, breathable outfit should feel good.";
+
+  } else if (temp >= 18) {
+
+    outfit =
+      "A comfortable shirt or T-shirt with jeans or trousers should work. Carry a light jacket if needed.";
+
+    accessories =
+      "Closed shoes or sneakers are a practical option.";
+
+    skin =
+      "Keep water with you; moisturiser may help if the air feels dry.";
+
+    summary =
+      "🍃 Mild weather! Comfortable layers are a good idea.";
+
+  } else {
+
+    outfit =
+      "Choose warm layers such as a sweater, hoodie or jacket with full-length trousers.";
+
+    accessories =
+      "Closed shoes and socks can help you stay cosy.";
+
+    skin =
+      "Stay hydrated and keep exposed skin protected from cold, dry air.";
+
+    summary =
+      "🧥 Cooler day! Layer up and stay cosy.";
+
+  }
+
+  if (rain >= 60) {
+
+    carry =
+      "Carry an umbrella or raincoat. Keep electronics in a waterproof pouch.";
+
+    activity =
+      "Rain is likely. Prefer indoor plans or check local conditions before heading out.";
+
+    accessories =
+      "Choose water-resistant footwear with a good grip.";
+
+  } else if (rain >= 30) {
+
+    carry =
+      "A compact umbrella is a good idea in case showers develop.";
+
+    activity =
+      "Keep plans flexible and have a covered option ready.";
+
+  } else {
+
+    carry =
+      "No strong rain signal in today's forecast. Carry your usual essentials.";
+
+    activity =
+      "Outdoor plans may be comfortable if local conditions remain similar.";
+
+  }
+
+  if (wind >= 30) {
+    carry += " Secure loose items because winds are strong.";
+  }
+
+  el("outfit").textContent = outfit;
+
+  el("accessories").textContent = accessories;
+
+  el("carryTip").textContent = carry;
+
+  el("skinTip").textContent = skin;
+
+  el("activityTip").textContent = activity;
+
+  el("rainTip").textContent =
+    "Forecast rain probability: " + Math.round(rain) + "%. " +
+    (
+      rain >= 60
+        ? "Take rain protection."
+        : rain >= 30
+          ? "A small umbrella may help."
+          : "Rain chance is relatively low."
+    );
+
+  el("windTip").textContent =
+    "Wind speed is about " + Math.round(wind) + " km/h. " +
+    (
+      wind >= 30
+        ? "It may feel quite windy; secure hats and loose items."
+        : wind < 10
+          ? "Conditions look fairly calm."
+          : "A light breeze may be noticeable."
+    );
+
+  el("uvTip").textContent =
+    "UV index: " + uv + ". " +
+    (
+      uv >= 8
+        ? "Very high—seek shade and use sun protection."
+        : uv >= 6
+          ? "High—use sun protection outdoors."
+          : uv >= 3
+            ? "Moderate—consider sunscreen for longer outdoor time."
+            : "Low UV level today."
+    );
+
+  el("styleSummary").textContent =
+    summary +
+    " Current weather: " +
+    info(code)[0] +
+    ", " +
+    Math.round(temp) +
+    "°C.";
+
+}
+
+function refreshExplore() {
+
+  if (currentData) {
+
+    updateExplore(currentData,currentCity);
+
+  } else {
+
+    document.getElementById("styleSummary").textContent =
+      "Load live weather first to get your daily guide.";
+
+  }
+
+}
+
+// FORECAST
+function displayForecast(data) {
+
+  const h = data.hourly;
+  const d = data.daily;
+
+  const hourly = document.getElementById("hourly");
+  const daily = document.getElementById("daily");
+
+  hourly.innerHTML = "";
+  daily.innerHTML = "";
+
+  let start = h.time.findIndex(
+    t => new Date(t).getTime() >= new Date(data.current.time).getTime()
+  );
+
+  if (start < 0) start = 0;
+
+  // NEXT 24 HOURS
+  for (
+    let i = start;
+    i < Math.min(start + 24,h.time.length);
+    i += 3
+  ) {
+
+    const w = info(h.weather_code[i]);
+
+    const time = new Date(h.time[i]).toLocaleTimeString(
+      [],
+      {
+        hour: "2-digit",
+        minute: "2-digit"
+      }
+    );
+
+    hourly.innerHTML += `
+      <div class="forecast-item">
+
+        <b>${time}</b>
+
+        <p style="font-size:28px">${w[1]}</p>
+
+        <h3>${Math.round(h.temperature_2m[i])}°C</h3>
+
+        <p>Rain: ${h.precipitation_probability[i] ?? 0}%</p>
+
+      </div>
+    `;
+
+  }
+
+  // 7 DAYS
+  for (let i = 0; i < d.time.length; i++) {
+
+    const day = new Date(
+      d.time[i] + "T12:00:00"
+    ).toLocaleDateString(
+      "en",
+      {weekday:"short"}
+    );
+
+    daily.innerHTML += `
+      <div class="forecast-item">
+
+        <b>${day}</b>
+
+        <p style="font-size:28px">🌤️</p>
+
+        <h3>${Math.round(d.temperature_2m_max[i])}°C</h3>
+
+        <p>Low: ${Math.round(d.temperature_2m_min[i])}°C</p>
+
+        <p>UV: ${d.uv_index_max[i]}</p>
+
+      </div>
+    `;
+
+  }
+
+  document.getElementById("sunrise").textContent =
+    new Date(d.sunrise[0]).toLocaleTimeString(
+      [],
+      {hour:"2-digit",minute:"2-digit"}
+    );
+
+  document.getElementById("sunset").textContent =
+    new Date(d.sunset[0]).toLocaleTimeString(
+      [],
+      {hour:"2-digit",minute:"2-digit"}
+    );
+
+  document.getElementById("uv").textContent =
+    d.uv_index_max[0];
+
+}
+
+// STATUS
+function setStatus(message) {
+
+  document.getElementById("locationStatus").textContent = message;
+
+}
+
+// SAVE FAVOURITE
+function saveFavourite() {
+
+  if (!currentCity) {
+    alert("Search a city first.");
+    return;
+  }
+
+  let list = JSON.parse(
+    localStorage.getItem("weatherFavourites") || "[]"
+  );
+
+  if (!list.some(x => x.name === currentCity)) {
+
+    list.push({
+      name: currentCity,
+      lat: currentLat,
+      lon: currentLon
+    });
+
+    localStorage.setItem(
+      "weatherFavourites",
+      JSON.stringify(list)
+    );
+
+  }
+
+  showFavorites();
+
+  alert("City added to favourites!");
+
+}
+
+// SHOW FAVOURITES
+function showFavorites() {
+
+  const box = document.getElementById("favoriteList");
+
+  const list = JSON.parse(
+    localStorage.getItem("weatherFavourites") || "[]"
+  );
+
+  box.innerHTML = "";
+
+  if (!list.length) {
+
+    box.textContent = "No favourite cities saved.";
+
+    return;
+
+  }
+
+  list.forEach((city,index) => {
+
+    const row = document.createElement("div");
+
+    row.style.margin = "12px 0";
+
+    const open = document.createElement("button");
+
+    open.textContent = "🌍 " + city.name;
+
+    open.onclick = () => {
+
+      showPage("home");
+
+      loadWeather(city.lat,city.lon,city.name);
+
+    };
+
+    const remove = document.createElement("button");
+
+    remove.textContent = "Remove";
+
+    remove.style.marginLeft = "8px";
+
+    remove.onclick = () => {
+
+      const updated = list.filter((_,i) => i !== index);
+
+      localStorage.setItem(
+        "weatherFavourites",
+        JSON.stringify(updated)
+      );
+
+      showFavorites();
+
+    };
+
+    row.append(open,remove);
+
+    box.append(row);
+
+  });
+
+}
+
+// WEATHER CHATBOT
+function chat() {
+
+  const input = document.getElementById("chatInput");
+
+  const msg = input.value.trim();
+
+  if (!msg) return;
+
+  const box = document.getElementById("chatMessages");
+
+  const user = document.createElement("p");
+
+  user.textContent = "👤 " + msg;
+
+  box.append(user);
+
+  let answer = "Please search for a city first.";
+
+  if (currentData) {
+
+    const c = currentData.current;
+
+    const temp = Math.round(c.temperature_2m);
+
+    if (/rain|umbrella/i.test(msg)) {
+
+      answer =
+        "Rain chance is " +
+        (currentData.hourly.precipitation_probability[0] ?? 0) +
+        "%.";
+
+    } else if (/wear|clothes|outfit/i.test(msg)) {
+
+      answer =
+        temp >= 32
+          ? "Wear light cotton clothes."
+          : temp <= 18
+            ? "Wear warm clothes."
+            : "Wear comfortable clothes.";
+
+    } else {
+
+      answer =
+        "Current weather in " +
+        currentCity +
+        " is " +
+        temp +
+        "°C. " +
+        info(c.weather_code)[0] +
+        ".";
+
+    }
+
+  }
+
+  const bot = document.createElement("p");
+
+  bot.textContent = "🤖 " + answer;
+
+  box.append(bot);
+
+  input.value = "";
+
+  box.scrollTop = box.scrollHeight;
+
+}
+
+// ENTER KEY SEARCH
+document.getElementById("cityInput").addEventListener(
+  "keydown",
+  e => {
+    if (e.key === "Enter") searchCity();
+  }
+);
+
+// ENTER KEY CHAT
+document.getElementById("chatInput").addEventListener(
+  "keydown",
+  e => {
+    if (e.key === "Enter") chat();
+  }
+);
+
+// START WEBSITE
+window.addEventListener("load",() => {
+
+  showFavorites();
+
+  const user = localStorage.getItem("weatherUser");
+
+  if (user) {
+
+    document.getElementById("welcome").textContent =
+      "Welcome, " + user + "!";
+
+    document.getElementById("loginPage").style.display = "none";
+
+  }
+
+  loadCity("Amravati");
+
+  if (user) getMyLocation(true);
+
+});
+
+</script>
+
+</body>
+</html>
